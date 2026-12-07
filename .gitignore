@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+Backend/venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+!.env.example
+
+# Django files
+Backend/staticfiles/
+
+# Database files
+Backend/db.sqlite3
+Backend/db_backup.sqlite3
+
+# IDE files
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
