@@ -2,7 +2,8 @@
 // ADMIN LOGIN
 // ========================================
 
-const LOGIN_URL = "http://127.0.0.1:8000/api/login/";
+// Online Render Backend URL
+const LOGIN_URL = "https://employee-management-system-harine.onrender.com/api/login/";
 
 // Already logged in? Go straight to the dashboard.
 if (localStorage.getItem("authToken") && localStorage.getItem("role")) {
@@ -33,11 +34,15 @@ loginForm.addEventListener("submit", async function (event) {
     showMessage("Signing in...", false);
 
     try {
-        // No Authorization header here on purpose.
         const response = await fetch(LOGIN_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, password })
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
         });
 
         const data = await response.json().catch(() => ({}));
@@ -48,18 +53,26 @@ loginForm.addEventListener("submit", async function (event) {
             localStorage.setItem("username", data.username || "");
             localStorage.setItem("employee_id", data.employee_id || "");
             localStorage.setItem("employee_name", data.employee_name || "");
+
             showMessage("Login successful. Redirecting...", false);
+
             window.location.replace("index.html");
             return;
         }
 
-        showMessage(data.message || "Invalid username or password.", true);
+        showMessage(
+            data.message || data.detail || "Invalid username or password.",
+            true
+        );
 
     } catch (error) {
         showMessage(
-            "Cannot reach the server. Make sure Django is running at http://127.0.0.1:8000",
+            "Cannot reach the online server. Please try again.",
             true
         );
+
+        console.error("Login error:", error);
+
     } finally {
         button.disabled = false;
     }
