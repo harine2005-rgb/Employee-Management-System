@@ -61,12 +61,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # DATABASE CONFIGURATION
-# Neon PostgreSQL for deployment
+# PostgreSQL for deployment
 # SQLite for local development
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
-if DATABASE_URL:
+if DATABASE_URL and DATABASE_URL.startswith(("postgres://", "postgresql://")):
     import dj_database_url
 
     DATABASES = {
@@ -136,6 +136,10 @@ CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
     'http://127.0.0.1:8080',
     'http://localhost:8080',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://employee-management-system-harine.onrender.com',
 ]
 
 
