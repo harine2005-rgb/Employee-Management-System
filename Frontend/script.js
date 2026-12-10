@@ -142,6 +142,9 @@ async function apiRequest(url, method = "GET", body = null) {
 // ==========================================
 
 function configureDashboard() {
+    // Tell the style file which role is logged in
+    document.body.classList.add("role-" + (ROLE || "Employee").toLowerCase());
+
     document.querySelectorAll(".staff-only").forEach(element => {
         if (element.classList.contains("content-section")) return;
         element.style.display = IS_STAFF ? "" : "none";
@@ -199,8 +202,9 @@ function showSection(sectionId, clickedLink = null) {
 
     const sidebar = document.getElementById("sidebar");
 
-    if (window.innerWidth < 768 && sidebar) {
-        sidebar.classList.remove("show");
+    // On small screens, close the menu after choosing an item
+    if (window.innerWidth <= 992 && sidebar) {
+        sidebar.classList.remove("active");
     }
 }
 
@@ -208,7 +212,7 @@ function toggleSidebar() {
     const sidebar = document.getElementById("sidebar");
 
     if (sidebar) {
-        sidebar.classList.toggle("show");
+        sidebar.classList.toggle("active");
     }
 }
 
