@@ -1,4 +1,4 @@
- // ==========================================
+// ==========================================
 // EMPLOYEE MANAGEMENT SYSTEM
 // Main Dashboard JavaScript
 // ==========================================
@@ -143,10 +143,12 @@ async function apiRequest(url, method = "GET", body = null) {
 
 function configureDashboard() {
     document.querySelectorAll(".staff-only").forEach(element => {
+        if (element.classList.contains("content-section")) return;
         element.style.display = IS_STAFF ? "" : "none";
     });
 
     document.querySelectorAll(".admin-only").forEach(element => {
+        if (element.classList.contains("content-section")) return;
         element.style.display = ROLE === "Admin" ? "" : "none";
     });
 
@@ -1064,4 +1066,4 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     await loadData();
 
-});   
+});
