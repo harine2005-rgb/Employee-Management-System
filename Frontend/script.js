@@ -587,6 +587,40 @@ function exportEmployeesCSV() {
 }
 
 // ==========================================
+// MARK ATTENDANCE
+// ==========================================
+
+async function markAttendance(event) {
+    event.preventDefault();
+
+    const employee = document.getElementById("attendanceEmployee").value;
+    const date = document.getElementById("attendanceDate").value;
+    const status = document.getElementById("attendanceStatus").value;
+
+    if (!employee || !date || !status) {
+        showMessage("Please choose an employee, a date and a status.");
+        return;
+    }
+
+    try {
+        await apiRequest(ATTENDANCE_API_URL, "POST", {
+            employee: Number(employee),
+            date: date,
+            status: status
+        });
+
+        showMessage("Attendance saved successfully!");
+
+        document.getElementById("attendanceStatus").value = "";
+
+        await loadData();
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+// ==========================================
 // ATTENDANCE TABLE
 // ==========================================
 
@@ -1035,6 +1069,9 @@ function initializeFilters() {
 function initializeForms() {
     document.getElementById("employeeForm")
         ?.addEventListener("submit", saveEmployee);
+
+    document.getElementById("attendanceForm")
+        ?.addEventListener("submit", markAttendance);
 
     document.getElementById("attendanceEditForm")
         ?.addEventListener("submit", updateAttendance);
