@@ -7,7 +7,7 @@ application = get_wsgi_application()
 
 # Creates the database tables and your login when the server starts
 _username = 'admin'
-_password = 'CHANGE-THIS-PASSWORD'
+_password = 'admin123'
 
 try:
     from django.core.management import call_command
