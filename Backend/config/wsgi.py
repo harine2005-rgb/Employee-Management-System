@@ -21,7 +21,7 @@ except Exception as e:
     print('Admin setup skipped:', e)
 
 
-# Adds sample data (only when there are no employees yet)
+# Adds sample employees, attendance and leave (only when there are no employees yet)
 def _add_demo_data():
     from datetime import date, time, timedelta
     from django.apps import apps
@@ -111,7 +111,78 @@ def _add_demo_data():
         print('Demo leave requests skipped:', e)
 
 
+# Adds sample payslips for the last 3 months (only when there are no payslips yet)
+def _add_demo_payroll():
+    import calendar
+    from datetime import date, timedelta
+    from decimal import Decimal, ROUND_HALF_UP
+    from django.apps import apps
+    from django.db import models
+
+    Employee = apps.get_model('employees', 'Employee')
+    Payroll = apps.get_model('employees', 'Payroll')
+
+    if Payroll.objects.exists() or not Employee.objects.exists():
+        return
+
+    field_names = {f.name for f in Payroll._meta.get_fields()}
+    month_is_date = isinstance(Payroll._meta.get_field('month'), models.DateField)
+
+    # The last 3 full months
+    months = []
+    cursor = date.today().replace(day=1)
+    for _ in range(3):
+        cursor = (cursor - timedelta(days=1)).replace(day=1)
+        months.append(cursor)
+
+    def weekdays_in(first_day):
+        last = calendar.monthrange(first_day.year, first_day.month)[1]
+        return sum(
+            1 for d in range(1, last + 1)
+            if date(first_day.year, first_day.month, d).weekday() < 5
+        )
+
+    cents = Decimal('0.01')
+
+    for month_number, first_day in enumerate(months):
+        working = weekdays_in(first_day)
+
+        for index, emp in enumerate(Employee.objects.filter(status='Active').order_by('id')):
+            absent = (index + month_number) % 3
+            leave = (index + month_number) % 2
+            unpaid = 1 if (index + month_number) % 4 == 0 else 0
+            present = max(working - absent - leave - unpaid, 0)
+
+            base = Decimal(str(emp.salary))
+            per_day = base / Decimal(working)
+            deduction = (per_day * Decimal(absent + unpaid)).quantize(cents, rounding=ROUND_HALF_UP)
+            net = (base - deduction).quantize(cents, rounding=ROUND_HALF_UP)
+
+            values = {
+                'employee': emp,
+                'month': first_day if month_is_date else first_day.strftime('%Y-%m'),
+                'working_days': working,
+                'present_days': present,
+                'absent_days': absent,
+                'leave_days': leave,
+                'unpaid_leave_days': unpaid,
+                'base_salary': base,
+                'deduction': deduction,
+                'net_pay': net,
+            }
+
+            try:
+                Payroll.objects.create(**{k: v for k, v in values.items() if k in field_names})
+            except Exception as e:
+                print('Demo payslip skipped:', e)
+
+
 try:
     _add_demo_data()
 except Exception as e:
     print('Demo data skipped:', e)
+
+try:
+    _add_demo_payroll()
+except Exception as e:
+    print('Demo payroll skipped:', e)
